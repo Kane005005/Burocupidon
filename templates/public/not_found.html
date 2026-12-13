@@ -1,0 +1,13 @@
+{% extends "public/base.html" %}
+{% block title %}Dossier introuvable{% endblock %}
+{% block content %}
+<section class="screen active">
+  <article class="paper plain-page">
+    {% include "components/corners.html" %}
+    <div class="art-no">Erreur 404</div>
+    <h1 style="margin-top:10px">Ce dossier est introuvable</h1>
+    <svg class="ornament" style="margin-bottom:18px" aria-hidden="true"><use href="#orn"/></svg>
+    <p>Le lien est peut-être incomplet, ou cette invitation a été désactivée. Cupidon est navré.</p>
+  </article>
+</section>
+{% endblock %}

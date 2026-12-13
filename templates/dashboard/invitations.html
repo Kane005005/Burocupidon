@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>Invitations</h1><p>Liens privés à envoyer. Personne ne peut accéder au dossier sans ce lien.</p></div></div>
+{% for inv in items %}
+<section class="card" style="margin-bottom:14px">
+  <h2>{{ inv.recipient_name }} {% if inv.is_usable %}<span class="pill ok">actif</span>{% elif inv.is_expired %}<span class="pill no">expiré</span>{% else %}<span class="pill no">désactivé</span>{% endif %}</h2>
+  <div class="link-box"><code>{{ base_url }}{{ inv.get_absolute_url }}</code><button class="btn sm" type="button" data-copy="{{ base_url }}{{ inv.get_absolute_url }}">Copier</button></div>
+  <p class="empty" style="margin:10px 0">De {{ inv.sender_name }} · créé le {{ inv.created_at|date:"j F Y" }}{% if inv.expires_at %} · expire le {{ inv.expires_at|date:"j F Y H:i" }}{% endif %}
+    {% for s in inv.sessions.all %} · dossier #{{ s.pk }} : {{ s.get_status_display }}{% endfor %}</p>
+  <div class="actions">
+    <form class="inline" method="post" action="{% url 'dashboard:invitation_action' inv.pk 'basculer' %}">{% csrf_token %}<button class="btn sm ghost">{% if inv.is_active %}Désactiver{% else %}Activer{% endif %}</button></form>
+    <form class="inline" method="post" action="{% url 'dashboard:invitation_action' inv.pk 'regenerer' %}" data-confirm="Générer un nouveau lien ? L’ancien ne fonctionnera plus.">{% csrf_token %}<button class="btn sm ghost">Réinitialiser le lien</button></form>
+    <form class="inline" method="post" action="{% url 'dashboard:invitation_action' inv.pk 'supprimer' %}" data-confirm="Supprimer cette invitation ET ses dossiers de réponses ?">{% csrf_token %}<button class="btn sm danger">Supprimer</button></form>
+  </div>
+</section>
+{% empty %}<div class="card" style="margin-bottom:14px"><p class="empty">Aucune invitation.</p></div>{% endfor %}
+<form method="post" class="card" style="max-width:640px">{% csrf_token %}<h2>Créer un lien</h2>{{ form.as_p }}<button class="btn" type="submit">Créer le lien privé</button></form>
+{% endblock %}

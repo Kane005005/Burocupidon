@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>Profil des préférences</h1><p>Uniquement ce qu’elle a choisi de transmettre.</p></div>{% include "dashboard/_session_picker.html" %}</div>
+{% if not session.consent_to_share %}<div class="card" style="margin-bottom:16px"><p class="empty">Aucune réponse transmise pour ce dossier.</p></div>{% endif %}
+<div class="grid g2">
+{% for g in groups %}
+  <section class="card"><h2>{{ g.title }}</h2>
+    {% if g.empty %}<p class="empty">Rien d’indiqué.</p>{% endif %}
+    {% if g.labels %}<div class="badges">{% for l in g.labels %}<span class="badge">{{ l }}</span>{% endfor %}</div>{% endif %}
+    {% if g.number is not None %}<p style="margin-top:8px"><span class="badge gold">Note de séduction : {{ g.number }}/10</span></p>{% endif %}
+    {% for t in g.texts %}<p class="quote">{{ t }}</p>{% endfor %}
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

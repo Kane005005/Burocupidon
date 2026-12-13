@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>Textes & réglages</h1><p>Lettre d’introduction, invitation finale, messages de Cupidon…</p></div></div>
+<form method="post" class="card" style="max-width:820px">{% csrf_token %}
+<p class="empty" style="margin-bottom:14px">Séparez les paragraphes par une ligne vide. Pour la lettre et l’invitation, le premier paragraphe sert de formule d’appel.</p>
+{{ form.as_p }}
+<button class="btn" type="submit">Enregistrer</button></form>
+{% endblock %}

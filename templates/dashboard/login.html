@@ -1,0 +1,14 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Connexion — Bureau de Cupidon</title>{% include "components/fonts.html" %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"></head>
+<body><div class="login"><div class="card">
+  <div class="brand">Bureau de Cupidon</div>
+  <p class="empty">Accès strictement réservé.</p>
+  <form method="post">{% csrf_token %}
+    {% if form.errors %}<p class="errorlist">Identifiants incorrects.</p>{% endif %}
+    <p><label for="id_username">Identifiant</label>{{ form.username }}</p>
+    <p><label for="id_password">Mot de passe</label>{{ form.password }}</p>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn" type="submit" style="width:100%;justify-content:center">Entrer</button>
+  </form>
+</div></div></body></html>

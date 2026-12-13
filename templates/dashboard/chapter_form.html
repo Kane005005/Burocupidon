@@ -1,0 +1,6 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>{% if chapter %}Modifier le chapitre{% else %}Nouveau chapitre{% endif %}</h1></div></div>
+<form method="post" class="card" style="max-width:640px">{% csrf_token %}{{ form.as_p }}
+<div class="actions"><button class="btn" type="submit">Enregistrer</button><a class="btn ghost" href="{% url 'dashboard:questions' %}">Annuler</a></div></form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>Assistant de préparation</h1><p>Construit uniquement à partir de ses réponses : rien n’est inventé.</p></div>
+<div class="actions no-print">{% include "dashboard/_session_picker.html" %}<button class="btn sm ghost" onclick="window.print()">Imprimer</button></div></div>
+<div class="grid g2">
+{% for s in plan %}
+  <section class="card"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/></svg>{{ s.title }}</h2>
+    {% for item in s.items %}<p class="plan-item">{{ item }}</p>{% empty %}<p class="empty">{{ s.empty }}</p>{% endfor %}
+  </section>
+{% endfor %}
+</div>
+<p class="empty" style="margin-top:18px">Astuce : le lieu précis reste à choisir par vous, en fonction de l’ambiance et du moment indiqués.</p>
+{% endblock %}

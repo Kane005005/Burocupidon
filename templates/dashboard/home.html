@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>Tableau de bord</h1><p>L’affaire {{ session.invitation.recipient_name|default:"Awa Keita" }}, en un coup d’œil.</p></div>{% include "dashboard/_session_picker.html" %}</div>
+{% if not session %}
+  <div class="card"><h2>Aucun dossier</h2><p class="empty">Lancez <code>python manage.py seed_cupidon</code> ou créez une invitation.</p></div>
+{% else %}
+<div class="grid g4">
+  <div class="card kpi"><div class="lbl">État du dossier</div><div class="val" style="font-size:1.7rem">{{ session.get_status_display }}</div>
+    <div class="steps" aria-hidden="true"><i class="{% if status_step >= 1 %}on{% endif %}"></i><i class="{% if status_step >= 2 %}on{% endif %}"></i><i class="{% if status_step >= 3 %}on{% endif %}"></i></div>
+    <div class="sub" style="margin-top:6px">{% if session.opened_at %}Ouvert le {{ session.opened_at|date:"j F à H:i" }}{% else %}Pas encore ouvert{% endif %}</div></div>
+  <div class="card kpi"><div class="lbl">Progression transmise</div><div class="val">{{ percent }}%</div><div class="bar"><span style="width:{{ percent }}%"></span></div>
+    <div class="sub" style="margin-top:6px">{{ answered }} répondue(s) · {{ skipped }} passée(s) · {{ total }} au total</div></div>
+  <div class="card kpi"><div class="lbl">Décision finale</div>
+    <div class="val" style="font-size:1.7rem">{% if decision %}{% if decision.decision == "yes" %}Oui ♥{% else %}Non{% endif %}{% else %}—{% endif %}</div>
+    <div class="sub">{% if decision %}Confirmée le {{ decision.confirmed_at|date:"j F à H:i" }}{% if decision.certificate_number %}<br>Certificat {{ decision.certificate_number }}{% endif %}{% else %}Aucune réponse pour l’instant{% endif %}</div></div>
+  <div class="card kpi"><div class="lbl">Note de séduction</div><div class="val">{% if score %}{{ score.numeric_answer }}/10{% else %}—{% endif %}</div>
+    <div class="sub">{% if score %}{% if score.numeric_answer <= 3 %}Remise à niveau conseillée.{% elif score.numeric_answer <= 6 %}Un certain potentiel.{% elif score.numeric_answer <= 8 %}Le dossier devient intéressant…{% else %}Cupidon prend sa retraite.{% endif %}{% else %}Non renseignée{% endif %}</div></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>Transmission</h2>
+    {% if session.consent_to_share %}<p><span class="pill ok">Réponses transmises</span> le {{ session.completed_at|date:"j F Y à H:i" }}</p>
+    {% elif session.consent_to_share is False %}<p><span class="pill no">Terminé sans transmettre</span></p><p class="empty" style="margin-top:8px">Elle a choisi de garder ses réponses pour elle : rien n’a été enregistré.</p>
+    {% else %}<p><span class="pill wait">En attente</span></p><p class="empty" style="margin-top:8px">Les réponses restent sur son téléphone jusqu’à son accord final.</p>{% endif %}
+    <div class="actions" style="margin-top:14px"><a class="btn sm" href="{% url 'dashboard:profile' %}?dossier={{ session.pk }}">Voir son profil</a><a class="btn sm ghost" href="{% url 'dashboard:assistant' %}?dossier={{ session.pk }}">Préparer le rendez-vous</a></div>
+  </div>
+  <div class="card"><h2>Lien privé</h2>
+    {% with inv=session.invitation %}
+    <div class="link-box"><code>{{ request.scheme }}://{{ request.get_host }}{{ inv.get_absolute_url }}</code><button class="btn sm" type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{{ inv.get_absolute_url }}">Copier</button></div>
+    <p class="empty" style="margin-top:8px">{% if inv.is_usable %}Lien actif.{% else %}Lien désactivé ou expiré.{% endif %} <a href="{% url 'dashboard:invitations' %}">Gérer les invitations</a></p>
+    {% endwith %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Fiche récapitulative — Bureau de Cupidon</title>{% include "components/fonts.html" %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<style>body{background:#fff}.sheet{max-width:900px;margin:0 auto;padding:30px 20px}.sheet h1{font-family:var(--serif);font-size:2.2rem}.card{margin-bottom:12px}</style></head>
+<body><div class="sheet">
+  <div class="actions no-print" style="margin-bottom:16px"><button class="btn sm" onclick="window.print()">Imprimer / PDF</button></div>
+  <h1>Fiche récapitulative — {{ session.invitation.recipient_name }}</h1>
+  <p class="empty">Dossier #{{ session.pk }} · {{ session.get_status_display }} · Décision : {% if decision %}{{ decision.get_decision_display }}{% else %}aucune{% endif %} · Édité le {{ now|date:"j F Y" }}</p>
+  <h2 style="font-family:var(--serif);margin:20px 0 10px">Préférences</h2>
+  {% for g in groups %}{% if not g.empty %}<div class="card"><h2>{{ g.title }}</h2>
+    {% if g.labels %}<div class="badges">{% for l in g.labels %}<span class="badge">{{ l }}</span>{% endfor %}</div>{% endif %}
+    {% if g.number is not None %}<p><span class="badge gold">{{ g.number }}/10</span></p>{% endif %}
+    {% for t in g.texts %}<p class="quote">{{ t }}</p>{% endfor %}</div>{% endif %}{% endfor %}
+  <h2 style="font-family:var(--serif);margin:20px 0 10px">Plan de rendez-vous</h2>
+  {% for s in plan %}<div class="card"><h2>{{ s.title }}</h2>{% for i in s.items %}<p class="plan-item">{{ i }}</p>{% empty %}<p class="empty">{{ s.empty }}</p>{% endfor %}</div>{% endfor %}
+</div></body></html>

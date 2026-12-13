@@ -1,0 +1,8 @@
+{% if all_sessions|length > 1 %}
+<form method="get" class="no-print" style="display:flex;gap:8px;align-items:center">
+  <label for="dossier" style="margin:0;white-space:nowrap">Dossier :</label>
+  <select name="dossier" id="dossier" onchange="this.form.submit()">
+    {% for s in all_sessions %}<option value="{{ s.pk }}" {% if session and s.pk == session.pk %}selected{% endif %}>#{{ s.pk }} — {{ s.invitation.recipient_name }} ({{ s.get_status_display }})</option>{% endfor %}
+  </select>
+</form>
+{% endif %}

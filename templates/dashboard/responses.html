@@ -1,0 +1,42 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>Réponses transmises</h1><p>{% if session %}Dossier #{{ session.pk }} · {{ session.get_status_display }}{% endif %}</p></div>{% include "dashboard/_session_picker.html" %}</div>
+<div class="card" style="margin-bottom:16px">
+  <form method="get" class="actions">
+    {% if session %}<input type="hidden" name="dossier" value="{{ session.pk }}">{% endif %}
+    <label for="chapitre" style="margin:0">Chapitre</label>
+    <select name="chapitre" id="chapitre" style="width:auto" onchange="this.form.submit()"><option value="">Tous</option>
+      {% for c in chapters %}<option value="{{ c.pk }}" {% if c.pk == chapter_id %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <span style="flex:1"></span>
+    {% with d=session.pk|stringformat:"s" %}
+    <a class="btn sm ghost" href="{% url 'dashboard:export_csv' %}?dossier={{ d }}">Export CSV</a>
+    <a class="btn sm ghost" href="{% url 'dashboard:export_json' %}?dossier={{ d }}">Export JSON</a>
+    <a class="btn sm ghost" href="{% url 'dashboard:print' %}?dossier={{ d }}" target="_blank" rel="noopener">Fiche imprimable</a>
+    {% endwith %}
+  </form>
+</div>
+<div class="card table-wrap">
+  <table><thead><tr><th>Clause</th><th>Réponse</th><th>Mise à jour</th></tr></thead><tbody>
+  {% for a in answers %}
+    <tr><td><div style="font-size:.75rem;color:var(--ink-soft)">{{ a.question.chapter }}</div><strong>{{ a.question.title }}</strong></td>
+      <td>{% if a.is_skipped %}<span class="pill">Passée</span>
+          {% elif a.question.is_choice %}<div class="badges">{% for l in a.option_labels %}<span class="badge">{{ l }}</span>{% endfor %}</div>
+          {% elif a.numeric_answer is not None %}<span class="badge gold">{{ a.numeric_answer }}/10</span>
+          {% else %}<div style="white-space:pre-line">{{ a.text_answer }}</div>{% endif %}</td>
+      <td style="white-space:nowrap">{{ a.updated_at|date:"j M H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="empty">Aucune réponse transmise.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% if session %}
+<div class="grid g2 no-print" style="margin-top:16px">
+  <form class="card" method="post" action="{% url 'dashboard:delete_answers' session.pk %}" data-confirm="Supprimer définitivement toutes les réponses de ce dossier ?">{% csrf_token %}
+    <h2>Supprimer les réponses</h2><p class="empty" style="margin-bottom:10px">Efface les réponses, conserve le statut et la décision.</p>
+    <p><label style="font-weight:400"><input type="checkbox" name="confirm" required>Je confirme cette action irréversible.</label></p>
+    <button class="btn danger sm" type="submit">Supprimer les réponses</button></form>
+  <form class="card" method="post" action="{% url 'dashboard:reset_session' session.pk %}" data-confirm="Réinitialiser complètement ce dossier (réponses, décision, statut) ?">{% csrf_token %}
+    <h2>Réinitialiser le dossier</h2><p class="empty" style="margin-bottom:10px">Repart de zéro avec le même lien : réponses, décision et certificat effacés.</p>
+    <p><label style="font-weight:400"><input type="checkbox" name="confirm" required>Je confirme cette action irréversible.</label></p>
+    <button class="btn danger sm" type="submit">Réinitialiser</button></form>
+</div>
+{% endif %}
+{% endblock %}

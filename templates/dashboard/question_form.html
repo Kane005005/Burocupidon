@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>{% if question %}Modifier la clause{% else %}Nouvelle clause{% endif %}</h1><p>{{ question.title|default:"" }}</p></div></div>
+<form method="post">{% csrf_token %}
+<div class="grid g2">
+  <div class="card">{{ form.as_p }}</div>
+  <div class="card"><h2>Options</h2><p class="empty" style="margin-bottom:12px">Pour les questions à choix. Icône : dinner, cinema, sunset, sunrise, picnic, icecream, coffee, shop, compass, duo, gift, sun, moon, infinity, candle, glass, music, leaf, view, home — ou une couleur (#781F38).</p>
+    {{ formset.management_form }}{{ formset.non_form_errors }}
+    <div class="table-wrap"><table><thead><tr><th>Libellé</th><th>Valeur</th><th>Icône</th><th>Ordre</th><th>Suppr.</th></tr></thead><tbody>
+    {% for f in formset %}<tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+      <td>{{ f.label }}{{ f.label.errors }}</td><td>{{ f.value }}</td><td>{{ f.icon }}</td><td style="width:80px">{{ f.order }}</td><td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+<div class="actions" style="margin-top:16px"><button class="btn" type="submit">Enregistrer</button><a class="btn ghost" href="{% url 'dashboard:questions' %}">Annuler</a></div>
+</form>
+{% if question %}
+<form method="post" action="{% url 'dashboard:question_delete' question.pk %}" data-confirm="Supprimer définitivement cette question et ses réponses ?" style="margin-top:24px">{% csrf_token %}<button class="btn danger sm">Supprimer cette question</button></form>
+{% endif %}
+{% endblock %}

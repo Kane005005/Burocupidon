@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="top"><div><h1>Questionnaire</h1><p>Chapitres et clauses, dans l’ordre où Awa les découvre.</p></div>
+<div class="actions"><a class="btn sm ghost" href="{% url 'dashboard:chapter_new' %}">+ Chapitre</a><a class="btn sm" href="{% url 'dashboard:question_new' %}">+ Question</a></div></div>
+{% for c in chapters %}
+<section class="card chapter">
+  <div class="chapter-head"><h2>{{ c.numeral }}. {{ c.title }} {% if not c.is_active %}<span class="pill">désactivé</span>{% endif %}</h2>
+    <div class="actions">
+      <form class="inline" method="post" action="{% url 'dashboard:chapter_move' c.pk 'haut' %}">{% csrf_token %}<button class="icon-btn" aria-label="Monter le chapitre">↑</button></form>
+      <form class="inline" method="post" action="{% url 'dashboard:chapter_move' c.pk 'bas' %}">{% csrf_token %}<button class="icon-btn" aria-label="Descendre le chapitre">↓</button></form>
+      <a class="btn sm ghost" href="{% url 'dashboard:chapter_edit' c.pk %}">Modifier</a>
+      <a class="btn sm ghost" href="{% url 'dashboard:question_new' %}?chapitre={{ c.pk }}">+ Question</a>
+      <form class="inline" method="post" action="{% url 'dashboard:chapter_delete' c.pk %}" data-confirm="Supprimer ce chapitre ?">{% csrf_token %}<button class="btn sm danger">Supprimer</button></form>
+    </div></div>
+  {% for q in c.questions.all %}
+  <div class="qrow {% if not q.is_active %}off{% endif %}" id="q{{ q.pk }}">
+    <span class="num">{{ forloop.counter }}</span>
+    <div><div class="t">{{ q.title }}</div><div class="m">{{ q.get_question_type_display }} · {{ q.get_category_display }}{% if q.options.all %} · {{ q.options.all|length }} options{% endif %}{% if q.allow_other %} · « Autre »{% endif %}{% if not q.is_active %} · désactivée{% endif %}</div></div>
+    <div class="actions">
+      <form class="inline" method="post" action="{% url 'dashboard:question_move' q.pk 'haut' %}">{% csrf_token %}<button class="icon-btn" aria-label="Monter">↑</button></form>
+      <form class="inline" method="post" action="{% url 'dashboard:question_move' q.pk 'bas' %}">{% csrf_token %}<button class="icon-btn" aria-label="Descendre">↓</button></form>
+      <form class="inline" method="post" action="{% url 'dashboard:question_toggle' q.pk %}">{% csrf_token %}<button class="btn sm ghost">{% if q.is_active %}Désactiver{% else %}Activer{% endif %}</button></form>
+      <a class="btn sm" href="{% url 'dashboard:question_edit' q.pk %}">Modifier</a>
+    </div>
+  </div>
+  {% empty %}<p class="empty">Aucune question.</p>{% endfor %}
+</section>
+{% empty %}<div class="card"><p class="empty">Aucun chapitre. Lancez <code>python manage.py seed_cupidon</code>.</p></div>{% endfor %}
+{% endblock %}

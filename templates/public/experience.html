@@ -1,0 +1,163 @@
+{% extends "public/base.html" %}
+{% load static %}
+{% block title %}{{ site.site_title }}{% endblock %}
+{% block body_class %}{% if not site.animations_enabled %}no-anim{% endif %}{% endblock %}
+{% block content %}
+<canvas id="particles" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+<!-- 1. Enveloppe -->
+<section class="screen" id="screen-envelope" aria-labelledby="env-title">
+  <p class="env-kicker" id="env-title">Bureau des affaires sentimentales</p>
+  <div class="env-wrap">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-letter"><span>Chère {{ invitation.recipient_name.split.0 }}…</span></div>
+      <div class="env-front">
+        <div class="env-addr">À l’attention de<br>Mademoiselle {{ invitation.recipient_name }}</div>
+        <div class="env-stamp">Strictement confidentiel</div>
+      </div>
+      <div class="env-flap"></div>
+      <button class="seal-btn" id="open-seal" aria-label="Briser le cachet de cire et ouvrir l’enveloppe">
+        <svg aria-hidden="true"><use href="#seal"/></svg>
+      </button>
+    </div>
+  </div>
+  <p class="env-hint">Touchez le <b>cachet de cire</b> pour ouvrir le pli.</p>
+</section>
+
+<!-- 2. Lettre -->
+<section class="screen" id="screen-letter" aria-labelledby="letter-salut">
+  <article class="paper">
+    {% include "components/corners.html" %}
+    <header class="letter-head reveal">
+      <div class="ref">Dossier confidentiel · Réf. CUP-{% now "Y" %}</div>
+      <svg class="ornament" aria-hidden="true"><use href="#orn"/></svg>
+    </header>
+    <div class="letter-body">
+      <p class="salut reveal" id="letter-salut">{{ letter_salutation }}</p>
+      {% for p in letter_body %}<p class="reveal">{{ p|linebreaksbr }}</p>{% endfor %}
+      <div class="sign reveal"><small>Respectueusement,</small><span class="script ink">{{ site.letter_signature }}</span></div>
+    </div>
+    <p class="privacy reveal"><strong>En toute discrétion :</strong> les réponses que vous choisirez de transmettre seront consultables uniquement par {{ invitation.sender_name }}. Chaque question peut être passée, et vous pouvez quitter l’expérience à tout moment. Vos réponses restent sur votre téléphone tant que vous n’avez pas donné votre accord final : seul l’avancement du dossier (ouvert, commencé) est signalé.</p>
+    <div class="letter-actions reveal">
+      <button class="btn btn-primary" id="btn-start">Ouvrir mon dossier confidentiel</button>
+      <button class="btn-link" id="btn-restart" hidden>Recommencer depuis le début</button>
+    </div>
+  </article>
+  <p class="signature-foot">Développé avec du Python, quelques lignes de JavaScript et une quantité juridiquement discutable de romantisme. — Kane, avec la complicité de Cupidon.</p>
+</section>
+
+<!-- 3. Questionnaire -->
+<section class="screen" id="screen-quiz">
+  <div class="quiz-top"><span class="dossier">Dossier · {{ invitation.recipient_name }}</span><span class="count" id="q-count" aria-live="polite"></span></div>
+  <div class="progress" aria-hidden="true"><div class="dots" id="dots"></div><div class="fill" id="p-fill"></div><svg class="heart" id="p-heart"><use href="#heart"/></svg></div>
+  <div id="q-host" style="width:100%;display:flex;justify-content:center"></div>
+  <button class="btn-link quit-link" id="btn-quit">Quitter et terminer l’expérience</button>
+</section>
+
+<!-- 4. Récapitulatif & consentement -->
+<section class="screen" id="screen-recap">
+  <article class="paper recap">
+    {% include "components/corners.html" %}
+    <div class="clause-head"><span class="clause-no">Procès-verbal</span><span class="clause-ch">Clôture de l’enquête</span></div>
+    <h2>Le dossier est presque complet</h2>
+    <p class="sub">Avant toute transmission, voici ce que contient votre dossier. Vous restez libre de le garder pour vous.</p>
+    <div class="stats">
+      <div class="stat"><b id="st-ans">0</b><span>réponses</span></div>
+      <div class="stat"><b id="st-skip">0</b><span>passées</span></div>
+      <div class="stat"><b id="st-pct">0%</b><span>du dossier</span></div>
+    </div>
+    <ul class="ch-list" id="ch-list"></ul>
+    <label class="consent"><input type="checkbox" id="consent"><span>J’accepte de transmettre mes réponses à {{ invitation.sender_name }}. Elles resteront privées et consultables uniquement par lui.</span></label>
+    <div class="recap-actions">
+      <button class="btn btn-primary" id="btn-send" disabled>Transmettre mon dossier</button>
+      <button class="btn btn-ghost" id="btn-nosend">Continuer sans transmettre</button>
+      <button class="btn-link" id="btn-review">Revoir mes réponses</button>
+    </div>
+  </article>
+</section>
+
+<!-- 5. Article 26 -->
+<section class="screen" id="screen-final" aria-labelledby="art-title">
+  <article class="paper">
+    {% include "components/corners.html" %}
+    <div class="art-no">Article <span id="art-no"></span></div>
+    <h1 class="art-title" id="art-title">Proposition de rencontre exceptionnelle</h1>
+    <svg class="ornament" style="margin-bottom:22px" aria-hidden="true"><use href="#orn"/></svg>
+    <div class="art-body">
+      {% for p in final_paragraphs %}
+        {% if forloop.first %}<p class="reveal" style="font-family:var(--script);font-size:2rem;color:var(--bordeaux);line-height:1.2">{{ p }}</p>
+        {% else %}<p class="reveal">{{ p|linebreaksbr }}</p>{% endif %}
+      {% endfor %}
+      <p class="q reveal">{{ site.final_question }}</p>
+      <div class="sign reveal"><small style="font-style:italic;color:var(--ink-soft)">Respectueusement, avec une certaine impatience,</small><br><span class="script ink">{{ site.final_signature }}</span></div>
+    </div>
+    <div class="decision-zone reveal" id="zone">
+      <button class="btn btn-primary" id="btn-yes">Oui, avec plaisir</button>
+      <button class="btn btn-ghost" id="btn-no">Non, Monsieur {{ invitation.sender_name }}</button>
+    </div>
+  </article>
+</section>
+
+<!-- 6. Oui -->
+<section class="screen" id="screen-yes">
+  <div class="yes-head"><div class="script">Affaire conclue</div><p>Cupidon range son arc avec une satisfaction non dissimulée.</p></div>
+  <article class="certificate" id="certificate" aria-labelledby="cert-title">
+    <div class="cert-kicker">Bureau des affaires sentimentales de Cupidon</div>
+    <h2 class="cert-title" id="cert-title">Certificat officiel du Contrat de Cupidon</h2>
+    <svg class="ornament" aria-hidden="true"><use href="#orn"/></svg>
+    <div class="cert-text" id="cert-text">
+      {% for p in accept_paragraphs %}<p>{{ p|linebreaksbr }}</p>{% endfor %}
+      <p><em>Le présent contrat n’a aucune valeur juridique, mais possède une valeur sentimentale toute particulière.</em></p>
+    </div>
+    <div class="cert-meta"><span>Certificat n°<br><b id="cert-no">—</b></span><span>Fait à Bamako, le<br><b id="cert-date">—</b></span></div>
+    <div class="cert-sigs">
+      <div class="sig"><span class="script">{{ invitation.sender_name }}</span><small>Le demandeur</small></div>
+      <svg class="cert-seal" id="cert-seal" role="img" aria-label="Cachet officiel de Cupidon"><use href="#seal"/></svg>
+      <div class="sig"><span class="script">{{ invitation.recipient_name }}</span><small>L’acceptante</small></div>
+    </div>
+  </article>
+  <div class="yes-actions">
+    <button class="btn btn-primary" id="btn-png">Télécharger en PNG</button>
+    <button class="btn btn-ghost" id="btn-print">Imprimer / PDF</button>
+  </div>
+  <p class="last-line">Le meilleur chapitre reste encore à écrire.</p>
+</section>
+
+<!-- 7. Non -->
+<section class="screen" id="screen-no">
+  <article class="paper">
+    <svg class="flower" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M32 60V30"/><path d="M32 46c-6-1-10-5-11-10 6 0 10 4 11 10zM32 40c5-1 9-4 10-9-5 0-9 3-10 9z"/><path d="M32 30c-5 0-9-4-9-9 0-4 3-6 5-7 1 3 2 4 4 4s3-1 4-4c2 1 5 3 5 7 0 5-4 9-9 9z"/><path d="M28 14c0-4 2-8 4-10 2 2 4 6 4 10"/></g></svg>
+    <h2>Avec toute ma gratitude</h2>
+    {% for p in refusal_paragraphs %}<p>{{ p|linebreaksbr }}</p>{% endfor %}
+    <p class="script">{{ invitation.sender_name }}</p>
+  </article>
+  <p class="signature-foot">Développé avec du Python, quelques lignes de JavaScript et une quantité juridiquement discutable de romantisme.</p>
+</section>
+
+<!-- 8. Sortie sans transmettre -->
+<section class="screen" id="screen-bye">
+  <article class="paper plain-page">
+    {% include "components/corners.html" %}
+    <div class="art-no">Dossier refermé</div>
+    <h1 style="margin-top:10px">Merci pour votre visite</h1>
+    <svg class="ornament" style="margin-bottom:18px" aria-hidden="true"><use href="#orn"/></svg>
+    <p>Rien n’a été transmis. Vous pouvez fermer cette page en toute tranquillité, ou rouvrir le dossier plus tard avec le même lien.</p>
+    <div style="margin-top:22px"><button class="btn btn-ghost" id="btn-back-letter">Rouvrir le dossier</button></div>
+  </article>
+</section>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-text"></p>
+    <div class="row"><button class="btn btn-primary" id="dlg-ok"></button><button class="btn-link" id="dlg-cancel">Revenir</button></div>
+  </div>
+</dialog>
+
+{% include "components/cupid.html" %}
+{{ config|json_script:"cupidon-config" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/cupidon.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,45 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>{% block title %}Bureau de Cupidon{% endblock %}</title>
+{% include "components/fonts.html" %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+<div class="mobile-bar"><span style="font-family:var(--script);font-size:1.5rem">Bureau de Cupidon</span><button type="button" id="menu-btn" aria-expanded="false" aria-controls="side">Menu</button></div>
+<div class="layout">
+  <aside class="side" id="side">
+    <div class="brand">Bureau de Cupidon<small>Accès réservé</small></div>
+    <nav aria-label="Navigation du bureau">
+      {% with q=request.GET.dossier %}
+      <a href="{% url 'dashboard:home' %}{% if q %}?dossier={{ q }}{% endif %}" class="{% if nav == 'home' %}on{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Tableau de bord</a>
+      <a href="{% url 'dashboard:profile' %}{% if q %}?dossier={{ q }}{% endif %}" class="{% if nav == 'profile' %}on{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z"/></svg>Profil d’Awa</a>
+      <a href="{% url 'dashboard:assistant' %}{% if q %}?dossier={{ q }}{% endif %}" class="{% if nav == 'assistant' %}on{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM15.5 8.5l-2 5-5 2 2-5z"/></svg>Assistant rendez-vous</a>
+      <a href="{% url 'dashboard:responses' %}{% if q %}?dossier={{ q }}{% endif %}" class="{% if nav == 'responses' %}on{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/></svg>Réponses</a>
+      {% endwith %}
+      <a href="{% url 'dashboard:questions' %}" class="{% if nav == 'questions' %}on{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Questionnaire</a>
+      <a href="{% url 'dashboard:invitations' %}" class="{% if nav == 'invitations' %}on{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18v12H3zM3 6l9 7 9-7"/></svg>Invitations</a>
+      <a href="{% url 'dashboard:settings' %}" class="{% if nav == 'settings' %}on{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 4C11 5 6 11 5 20M20 4c-1 6-5 10-11 11"/></svg>Textes & réglages</a>
+    </nav>
+    <div class="foot">Connecté : {{ user.get_username }}
+      <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button type="submit">Se déconnecter</button></form>
+    </div>
+  </aside>
+  <main class="main" id="contenu">
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script>
+(function(){var b=document.getElementById('menu-btn'),s=document.getElementById('side');if(!b)return;
+b.addEventListener('click',function(){var o=s.classList.toggle('open');b.setAttribute('aria-expanded',o);});
+document.querySelectorAll('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){
+navigator.clipboard.writeText(btn.dataset.copy).then(function(){var t=btn.textContent;btn.textContent='Copié ✓';setTimeout(function(){btn.textContent=t},1600);});});});
+document.querySelectorAll('form[data-confirm]').forEach(function(f){f.addEventListener('submit',function(e){if(!confirm(f.dataset.confirm))e.preventDefault();});});
+})();
+</script>
+</body>
+</html>
